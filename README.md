@@ -115,6 +115,19 @@ Refer to the official documentation here -
 [RSS 2.0 Specification](https://www.rssboard.org/rss-specification) to learn
 more about the implementation details.
 
+## Atom 1.0 Feeds
+
+The same feed can also be generated as an Atom 1.0 document by passing `"atom"`
+to `generate()`:
+
+```ts
+feed.generate("atom");
+```
+
+The channel metadata and items are mapped to their closest Atom equivalents
+(e.g. `description` becomes `<subtitle>` and an item's `guid` becomes the
+entry's `<id>`) while RSS-only fields like `ttl` or `skipDays` are omitted.
+
 ## Licensing and Distribution Rights
 
 The package is built using open-source tools and the source code of the package
