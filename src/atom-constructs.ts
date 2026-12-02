@@ -123,15 +123,22 @@ const appendLink = (
 };
 
 /**
- * @description Appends a `<category>` element to the provided XML element if
- * the term is set.
+ * @description Appends a `<category>` element to the provided XML element for
+ * every term that is set.
  *
- * @param { XMLBuilder } parent - The element to append the category to.
- * @param { string | null } [term] - The category term.
+ * @param { XMLBuilder } parent - The element to append the categories to.
+ * @param { string | string[] | null } [term] - The category term or terms.
  */
-const appendCategory = (parent: XMLBuilder, term?: string | null): void => {
-  if (term) {
-    parent.ele("category", { term }).up();
+const appendCategory = (
+  parent: XMLBuilder,
+  term?: string | string[] | null,
+): void => {
+  const terms = Array.isArray(term) ? term : [term];
+
+  for (const value of terms) {
+    if (value) {
+      parent.ele("category", { term: value }).up();
+    }
   }
 };
 

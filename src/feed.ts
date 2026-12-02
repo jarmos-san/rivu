@@ -6,10 +6,15 @@ import type {
   BuildNodeOption,
   ChannelElements,
   FeedFormat,
+  FeedOptions,
   RSS,
-  StyleSheet,
 } from "./types.ts";
-import { handleGUIDAttribute, appendContent, formatDate } from "./utils.ts";
+import {
+  handleGUIDAttribute,
+  appendContent,
+  formatDate,
+  getStylesheetType,
+} from "./utils.ts";
 
 /**
  * @description Conditionally appends an XML element to the provided builder.
@@ -25,6 +30,9 @@ import { handleGUIDAttribute, appendContent, formatDate } from "./utils.ts";
  * RSS fields are omitted entirely from the final output rather than appearing
  * as empty tags.
  *
+ * If `value` is an array, one element is created per entry, which allows
+ * repeatable elements such as `<category>`.
+ *
  * Additionally, if the element is a `guid`, an `isPermaLink` attribute is
  * automatically added indicating whether the value is a valid URL.
  *
@@ -36,12 +44,18 @@ function buildNode(options: BuildNodeOption): void {
     return;
   }
 
-  const stringValue = String(options.value);
-  const element = options.doc.ele(options.name);
+  const values: unknown[] = Array.isArray(options.value)
+    ? options.value
+    : [options.value];
 
-  handleGUIDAttribute(element, options.name, stringValue);
-  appendContent(element, stringValue, options.cdata);
-  element.up();
+  for (const value of values) {
+    const stringValue = String(value);
+    const element = options.doc.ele(options.name);
+
+    handleGUIDAttribute(element, options.name, stringValue);
+    appendContent(element, stringValue, options.cdata);
+    element.up();
+  }
 }
 
 /**
@@ -64,10 +78,10 @@ export default class Feed implements RSS {
   private readonly channelElements: ChannelElements;
 
   /**
-   * @description An optional stylesheet URL to be injected as an XML processing
-   * instruction at the document root.
+   * @description Options controlling how the document is generated, such as the
+   * stylesheet and the feed's own URL.
    */
-  private readonly stylesheet?: StyleSheet;
+  private readonly options: FeedOptions;
 
   /**
    * @description Creates a new `RSS` feed instance with the provided channel
@@ -77,17 +91,12 @@ export default class Feed implements RSS {
    *   RSS channel. This must include the required properties defined in
    *   {@link ChannelElements}, such as `title`, `link` and `description`. The
    *   optional fields may also be provided to supply extended metadata.
-   * @param { URL } stylesheet - Optional URL to an XSL/CSS stylesheet.
+   * @param { FeedOptions } [options] - Optional settings such as the
+   *   `stylesheet` URL and the `feedURL` the feed is served from.
    */
-  public constructor(
-    channelElements: ChannelElements,
-    stylesheet?: StyleSheet,
-  ) {
+  public constructor(channelElements: ChannelElements, options?: FeedOptions) {
     this.channelElements = channelElements;
-
-    if (stylesheet) {
-      this.stylesheet = stylesheet;
-    }
+    this.options = options ?? {};
   }
 
   /**
@@ -212,13 +221,16 @@ export default class Feed implements RSS {
 
     // Construct the `<channel>` node in the tree.
     const channel = rss.ele("channel");
-    channel
-      .ele("atom:link", {
-        href: `${this.channelElements.link}`,
-        rel: "self",
-        type: "application/rss+xml",
-      })
-      .up();
+
+    if (this.options.feedURL) {
+      channel
+        .ele("atom:link", {
+          href: String(this.options.feedURL),
+          rel: "self",
+          type: "application/rss+xml",
+        })
+        .up();
+    }
 
     // Build the `<channel>` and its child `<item>` nodes
     this.addChannelEl(channel);
@@ -260,10 +272,10 @@ export default class Feed implements RSS {
     const document = create({ version: "1.0" });
 
     // Conditionally insert stylesheet processing instructions if provided.
-    if (this.stylesheet) {
+    if (this.options.stylesheet) {
       document.ins(
         "xml-stylesheet",
-        `type="text/xsl" href="${this.stylesheet}"`,
+        `type="${getStylesheetType(this.options.stylesheet)}" href="${this.options.stylesheet}"`,
       );
     }
 

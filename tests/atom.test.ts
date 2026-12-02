@@ -50,10 +50,9 @@ describe("atom feed format selection", () => {
   it("applies the stylesheet processing instruction", () => {
     expect.hasAssertions();
 
-    const xml = new Feed(
-      BASE_CHANNEL,
-      new URL("https://example.com/feed.xsl"),
-    ).generate("atom");
+    const xml = new Feed(BASE_CHANNEL, {
+      stylesheet: new URL("https://example.com/feed.xsl"),
+    }).generate("atom");
 
     expect(xml).toContain("<?xml-stylesheet");
     expect(xml).toContain("https://example.com/feed.xsl");
@@ -93,6 +92,15 @@ describe("atom feed required elements", () => {
 });
 
 describe("atom feed optional elements", () => {
+  it("maps every category to its own element", () => {
+    expect.hasAssertions();
+
+    const xml = generateAtom({ category: ["tech", "news"] });
+
+    expect(xml).toContain('<category term="tech"/>');
+    expect(xml).toContain('<category term="news"/>');
+  });
+
   it("maps optional channel metadata to Atom equivalents", () => {
     expect.hasAssertions();
 

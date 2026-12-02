@@ -10,15 +10,15 @@
     "preview": "nuxt preview"
   },
   "dependencies": {
-    "@nuxt/content": "^3.16.2",
-    "@nuxt/icon": "^2.6.2",
-    "better-sqlite3": "^13.0.3",
-    "nuxt": "^4.6.3",
-    "vue": "^3.5.44",
-    "vue-router": "^5.4.0"
+    "@nuxt/content": "^3.17.0",
+    "@nuxt/icon": "^2.6.3",
+    "better-sqlite3": "^13.2.0",
+    "nuxt": "^4.7.0",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.1"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
-    "tailwindcss": "^4.3.3"
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
   }
 }

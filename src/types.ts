@@ -106,8 +106,11 @@ interface ItemElements {
    */
   author?: string | null;
 
-  /** @description A category or tag describing the topic of the item. */
-  category?: string | null;
+  /**
+   * @description One or more categories or tags describing the topic of the
+   * item. Each one is emitted as its own `<category>` element.
+   */
+  category?: string | string[];
 
   /**
    * @description A link to the comments page or discussion thread related to
@@ -179,8 +182,11 @@ interface ChannelElements {
   /** @description The last time the feed content was modified. */
   lastBuildDate?: Date;
 
-  /** @description A category or classification of the feed. */
-  category?: string | null;
+  /**
+   * @description One or more categories or classifications of the feed. Each
+   * one is emitted as its own `<category>` element.
+   */
+  category?: string | string[];
 
   /** @description The software used to generated the feed. */
   generator?: string | null;
@@ -278,10 +284,17 @@ interface BuildNodeOption {
 }
 
 /**
- * @description Represents the URL to access the XSL/CSS stylesheet to be used
- * for styling the XML document.
+ * @description Document-level settings passed as the second `Feed` argument,
+ * kept apart from {@link ChannelElements} because RSS 2.0 does not define
+ * them.
  */
-type StyleSheet = URL;
+interface FeedOptions {
+  /** @description Stylesheet URL emitted as an `<?xml-stylesheet?>` instruction. */
+  stylesheet?: URL;
+
+  /** @description The feed's own URL, emitted as `<atom:link rel="self">`. */
+  feedURL?: string | URL;
+}
 
 export type {
   Days,
@@ -291,5 +304,5 @@ export type {
   ItemElements,
   ChannelElements,
   RSS,
-  StyleSheet,
+  FeedOptions,
 };
