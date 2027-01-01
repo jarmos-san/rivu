@@ -10,7 +10,7 @@
     "preview": "nuxt preview"
   },
   "dependencies": {
-    "@nuxt/content": "^3.17.0",
+    "@nuxt/content": "^3.17.1",
     "@nuxt/icon": "^2.6.5",
     "better-sqlite3": "^13.2.0",
     "nuxt": "^4.7.1",
