@@ -45,7 +45,7 @@
     "test": "vitest"
   },
   "dependencies": {
-    "xmlbuilder2": "^4.0.0"
+    "xmlbuilder2": "^5.1.5"
   },
   "devDependencies": {
     "@types/node": "^25.0.0",
